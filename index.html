@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>魂斗罗 - Contra Clone</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            position: relative;
+            border: 2px solid #333;
+            box-shadow: 0 0 20px rgba(0,255,0,0.5);
+        }
+
+        #gameCanvas {
+            display: block;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        #ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #0f0;
+            font-size: 14px;
+            text-shadow: 1px 1px 2px #000;
+            z-index: 100;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            color: #0f0;
+            font-size: 12px;
+            text-shadow: 1px 1px 2px #000;
+            z-index: 100;
+        }
+
+        #menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #0f0;
+            text-align: center;
+            z-index: 200;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border: 2px solid #0f0;
+            border-radius: 10px;
+        }
+
+        .menu-item {
+            margin: 10px 0;
+            cursor: pointer;
+            padding: 5px 10px;
+            border: 1px solid #0f0;
+            display: inline-block;
+        }
+
+        .menu-item:hover {
+            background: #0f0;
+            color: #000;
+        }
+
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #0f0;
+            font-size: 18px;
+            z-index: 300;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="256" height="224"></canvas>
+
+        <div id="ui">
+            <div>1P 生命: <span id="p1Lives">3</span> 分数: <span id="p1Score">0</span></div>
+            <div id="p2UI" class="hidden">2P 生命: <span id="p2Lives">3</span> 分数: <span id="p2Score">0</span></div>
+        </div>
+
+        <div id="controls">
+            <div>移动: ←→ 或 A/D | 跳跃: X/空格 | 射击: Z/J | 下蹲: ↓/S | 暂停: ESC/P</div>
+        </div>
+
+        <div id="menu">
+            <h2>魂斗罗 CONTRA</h2>
+            <div class="menu-item" onclick="game.startGame(1)">1 人游戏</div>
+            <div class="menu-item" onclick="game.startGame(2)">2 人游戏</div>
+            <div class="menu-item" onclick="game.showControls()">操作说明</div>
+            <div class="menu-item" onclick="game.showSettings()">设置</div>
+        </div>
+
+        <div id="loading" class="hidden">加载中...</div>
+    </div>
+
+    <script src="js/engine.js"></script>
+    <script src="js/input.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/weapons.js"></script>
+    <script src="js/enemies.js"></script>
+    <script src="js/levels.js"></script>
+    <script src="js/collision.js"></script>
+    <script src="js/effects.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

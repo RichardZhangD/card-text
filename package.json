@@ -1,0 +1,32 @@
+{
+  "name": "contra-clone",
+  "version": "1.0.0",
+  "description": "A pixel-perfect recreation of the classic Contra game using modern web technologies",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python -m http.server 8080",
+    "build": "echo 'Static site - no build needed'",
+    "start": "python -m http.server 8080"
+  },
+  "keywords": [
+    "contra",
+    "game",
+    "retro",
+    "pixel",
+    "canvas",
+    "javascript"
+  ],
+  "author": "Contra Clone Developer",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/username/contra-clone"
+  },
+  "bugs": {
+    "url": "https://github.com/username/contra-clone/issues"
+  },
+  "homepage": "https://contra-clone.vercel.app",
+  "devDependencies": {
+    "vercel": "^48.5.0"
+  }
+}

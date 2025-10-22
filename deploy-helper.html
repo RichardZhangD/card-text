@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>魂斗罗游戏部署助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress {
+            background: white;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .step {
+            margin-bottom: 30px;
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .step.completed {
+            opacity: 0.7;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .step-number {
+            background: #e0e0e0;
+            color: #666;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-number {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background: #28a745;
+            color: white;
+        }
+
+        .step-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .step-content {
+            margin-left: 55px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .action-button {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        .action-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .link-button {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .link-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid #28a745;
+            color: #28a745;
+        }
+
+        .status.info {
+            background: rgba(23, 162, 184, 0.1);
+            border: 1px solid #17a2b8;
+            color: #17a2b8;
+        }
+
+        .status.warning {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid #ffc107;
+            color: #856404;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .deployment-complete {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .url-display {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 1.1em;
+            word-break: break-all;
+        }
+
+        .copy-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 0.9em;
+        }
+
+        .copy-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .feature-item {
+            background: rgba(78, 205, 196, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #4ecdc4;
+        }
+
+        .feature-item h4 {
+            margin: 0 0 8px 0;
+            color: #4ecdc4;
+        }
+
+        .feature-item p {
+            margin: 0;
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 魂斗罗游戏部署助手</h1>
+            <p>一步一步指导你将游戏部署到Vercel</p>
+            <div class="progress-bar">
+                <div class="progress" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 步骤1 -->
+            <div class="step active" id="step1">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">访问Vercel网站</div>
+                </div>
+                <div class="step-content">
+                    <p>点击下面的按钮打开Vercel网站，准备开始部署你的魂斗罗游戏！</p>
+                    <a href="https://vercel.com" target="_blank" class="link-button" onclick="completeStep(1)">
+                        🌐 打开Vercel网站
+                    </a>
+                    <div class="status info">
+                        💡 建议使用GitHub账号登录，这样最快捷方便
+                    </div>
+                </div>
+            </div>
+
+            <!-- 步骤2 -->
+            <div class="step" id="step2">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">登录/注册账户</div>
+                </div>
+                <div class="step-content">
+                    <p>在Vercel网站上注册新账户或登录现有账户。</p>
+                    <div class="feature-grid">
+                        <div class="feature-item">
+                            <h4>🐙 GitHub登录</h4>
+                            <p>最推荐，一键登录</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>📧 邮箱注册</h4>
+                            <p>传统方式，需要验证</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>🔄 GitLab登录</h4>
+                            <p>如果你有GitLab账户</p>
+                        </div>
+                    </div>
+                    <button class="action-button" onclick="completeStep(2)">
+                        ✅ 已完成登录
+                    </button>
+                </div>
+            </div>
+
+            <!-- 步骤3 -->
+            <div class="step" id="step3">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <div class="step-title">创建新项目</div>
+                </div>
+                <div class="step-content">
+                    <p>登录后，点击 "New Project" 按钮，然后选择 "Upload" 选项。</p>
+                    <div class="status info">
+                        📝 这将允许你直接上传本地文件，而不需要通过Git仓库
+                    </div>
+                    <button class="action-button" onclick="completeStep(3)">
+                        ✅ 已找到上传选项
+                    </button>
+                </div>
+            </div>
+
+            <!-- 步骤4 -->
+            <div class="step" id="step4">
+                <div class="step-header">
+                    <div class="step-number">4</div>
+                    <div class="step-title">上传项目文件</div>
+                </div>
+                <div class="step-content">
+                    <p>将项目文件夹拖拽到上传区域，或点击选择文件夹。确保包含所有文件:</p>
+                    <div class="code"
+                        📁 项目文件夹路径: E:/sycuproject/card-test/
+
+                        必须包含的文件:
+                        ├── 📄 index.html (主游戏页面)
+                        ├── 📁 js/ (游戏代码文件夹)
+                        │   ├── 📄 engine.js
+                        │   ├── 📄 game.js
+                        │   └── ... (其他8个JS文件)
+                        ├── 📄 vercel.json (配置文件)
+                        └── 📄 package.json (项目信息)
+                    </div>
+                    <button class="action-button" onclick="completeStep(4)">
+                        ✅ 已完成文件上传
+                    </button>
+                </div>
+            </div>
+
+            <!-- 步骤5 -->
+            <div class="step" id="step5">
+                <div class="step-header">
+                    <div class="step-number">5</div>
+                    <div class="step-title">配置项目</div>
+                </div>
+                <div class="step-content">
+                    <p>设置项目的基本信息:</p>
+                    <div class="code"
+                        项目配置建议:
+
+                        Project Name: contra-clone (或自定义名称)
+                        Framework Preset: Other
+                        Build Command: (留空)
+                        Output Directory: (留空)
+                    </div>
+                    <button class="action-button" onclick="completeStep(5)">
+                        ✅ 已完成项目配置
+                    </button>
+                </div>
+            </div>
+
+            <!-- 步骤6 -->
+            <div class="step" id="step6">
+                <div class="step-header">
+                    <div class="step-number">6</div>
+                    <div class="step-title">部署完成</div>
+                </div>
+                <div class="step-content">
+                    <p>点击 "Deploy" 按钮，等待部署完成。通常需要30-60秒。</p>
+                    <button class="action-button" onclick="completeDeployment()">
+                        🎉 部署完成，获取URL
+                    </button>
+                </div>
+            </div>
+
+            <!-- 部署完成 -->
+            <div class="deployment-complete hidden" id="deploymentComplete">
+                <h2>🎉 部署成功！</h2>
+                <p>你的魂斗罗游戏已经成功部署到Vercel！</p>
+
+                <div class="url-display" id="deployedUrl">
+                    https://contra-clone-xxxxx.vercel.app
+                    <button class="copy-button" onclick="copyUrl()" title="复制URL">
+                        📋 复制
+                    </button>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <a href="#" id="gameUrl" target="_blank" class="link-button">
+                        🎮 开始游戏
+                    </a>
+
+                    <a href="index.html" class="link-button" style="margin-left: 10px;">
+                        🏠 本地测试
+                    </a>
+                </div>
+
+                <div class="status success" style="margin-top: 20px;">
+                    ✅ 部署完成！现在你可以和朋友们分享这个链接，一起体验经典的魂斗罗游戏！
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 6;
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function completeStep(stepNumber) {
+            if (stepNumber > currentStep) return;
+
+            // 标记当前步骤为完成
+            const stepElement = document.getElementById('step' + stepNumber);
+            stepElement.classList.remove('active');
+            stepElement.classList.add('completed');
+
+            // 激活下一步
+            if (stepNumber < totalSteps) {
+                currentStep = stepNumber + 1;
+                const nextStep = document.getElementById('step' + currentStep);
+                if (nextStep) {
+                    nextStep.classList.add('active');
+                }
+            }
+
+            updateProgress();
+        }
+
+        function completeDeployment() {
+            completeStep(6);
+
+            // 显示部署完成界面
+            setTimeout(() => {
+                document.getElementById('deploymentComplete').classList.remove('hidden');
+
+                // 模拟生成的URL (实际部署时应该替换为真实的URL)
+                const url = 'https://contra-clone-' + Math.random().toString(36).substr(2, 8) + '.vercel.app';
+                document.getElementById('deployedUrl').innerHTML = url +
+                    '<button class="copy-button" onclick="copyUrl()" title="复制URL">📋 复制</button>';
+                document.getElementById('gameUrl').href = url;
+
+                // 滚动到顶部
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 500);
+        }
+
+        function copyUrl() {
+            const urlText = document.getElementById('deployedUrl').textContent.replace('📋 复制', '').trim();
+            navigator.clipboard.writeText(urlText).then(() => {
+                const button = document.querySelector('.copy-button');
+                const originalText = button.innerHTML;
+                button.innerHTML = '✅ 已复制';
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                }, 2000);
+            }).catch(() => {
+                // 备用复制方法
+                const textArea = document.createElement('textarea');
+                textArea.value = urlText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+
+                const button = document.querySelector('.copy-button');
+                button.innerHTML = '✅ 已复制';
+                setTimeout(() => {
+                    button.innerHTML = '📋 复制';
+                }, 2000);
+            });
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+
+            // 添加一些交互效果
+            const buttons = document.querySelectorAll('.action-button, .link-button');
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+
+                button.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
